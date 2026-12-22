@@ -208,6 +208,16 @@ body.wo-on #rest{bottom:calc(14px + env(safe-area-inset-bottom))}
 #hi h1{font-size:clamp(52px,17vw,96px);letter-spacing:-1px;margin:4px 0 18px;overflow-wrap:anywhere}
 #hi .m{font-size:21px;font-weight:600;max-width:22em;margin:0 auto;line-height:1.35}
 #hi .t{display:block;margin-top:34px;font-size:14px;font-weight:600;opacity:.7}
+/* bienvenida: fondo negro con el logo (mancuerna) gigante en tonos oscuros */
+#hi{background:radial-gradient(120% 70% at 50% 45%,#0c2410 0%,#050806 60%,#020302 100%);color:#eafff0;overflow:hidden}
+#hi::before{content:"";position:absolute;left:50%;top:46%;width:min(150vw,900px);aspect-ratio:1;transform:translate(-50%,-50%) rotate(-28deg);pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%23103a18' stroke='%2339ff14' stroke-opacity='.22' stroke-width='.6'%3E%3Crect x='30' y='46' width='40' height='8' rx='3'/%3E%3Crect x='22' y='32' width='9' height='36' rx='3'/%3E%3Crect x='69' y='32' width='9' height='36' rx='3'/%3E%3Crect x='15' y='39' width='8' height='22' rx='3'/%3E%3Crect x='77' y='39' width='8' height='22' rx='3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;opacity:.9}
+#hi::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(57,255,20,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(57,255,20,.04) 1px,transparent 1px);background-size:26px 26px}
+#hi>div{position:relative;z-index:1}
+#hi .k{color:var(--acc)}
+#hi h1{color:#fff;text-shadow:0 0 28px rgba(57,255,20,.55),0 2px 0 #000}
+#hi .m{color:#cfe9d6}
+#hi .t{color:var(--acc);opacity:.85}
 @keyframes fin{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,calc(-100% - 30px - env(safe-area-inset-top)));z-index:60;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;max-width:92vw;transition:transform .25s;text-align:center}
 #toast.on{transform:translate(-50%,0)}
@@ -534,7 +544,8 @@ async function connect(){
 let welcomed=false;
 const MOT=['Hoy es un gran día para ser más fuerte que ayer.','La disciplina gana al talento cuando el talento no entrena.','Cada serie cuenta. Ve a por ella.','No pares cuando estés cansado: para cuando hayas terminado.','Tu único rival es quien eras ayer.','Cada entreno te acerca a ser Leyenda.','El esfuerzo de hoy es la fuerza de mañana.','Pequeños avances, grandes resultados.','Los Titanes no nacen: se entrenan.','La constancia es el secreto que nadie quiere oír.','Hoy no se negocia: hoy se entrena.','Tu cuerpo puede. Convence a tu cabeza.','Nadie se arrepiente de un entreno hecho.','Más fuerte, más rápido, más tú.'];
 /* novedades: cambia NEWS.v y la lista cada vez que se actualice la app */
-const NEWS={v:'2026-12-22',items:[
+const NEWS={v:'2026-12-22b',items:[
+  ['🖤','Bienvenida nueva','La pantalla de saludo ahora es negra, con el logo de fondo y tu nombre brillando en verde.'],
   ['📅','Meses en Constancia','Ahora ves Oct, Nov, Dic… encima de la cuadrícula, y cada mes tiene su tono.'],
   ['💪','Cuerpo nuevo y musculoso','La figura de la pestaña Cuerpo ahora tiene músculos con forma y volumen: hombros redondos, bíceps con pico, abdominales, cuádriceps y gemelos marcados.']]};
 function welcome(){
@@ -1216,7 +1227,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
   /* actualización automática: al abrir la app o volver a ella, si hay versión nueva se recarga sola
      (si hay un entreno en marcha o una ventana abierta, espera a que termine) */
-  const APPV='9';
+  const APPV='10';
   const busy=()=>{const a=localStorage.getItem('gym.a');return (a&&a!=='null')||document.querySelector('.layer')};
   let checking=false;
   const chk=async()=>{
