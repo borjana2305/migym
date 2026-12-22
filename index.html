@@ -793,7 +793,7 @@ function vMore(){
   +'<span class="lbl">Rango de repeticiones objetivo</span><div class="row"><input id="cf-lo" inputmode="numeric" value="'+cfg.lo+'" aria-label="Mínimo de repeticiones" style="width:80px;text-align:center"><span>a</span><input id="cf-hi" inputmode="numeric" value="'+cfg.hi+'" aria-label="Máximo de repeticiones" style="width:80px;text-align:center"><span class="mute small">reps</span></div>'
   +'<p class="small mute">Si haces el máximo en todas las series, la app te propone subir peso la próxima vez.</p></div>'
   +'<h2>Tus datos</h2><div class="card"><p id="sync" style="margin-top:0">'+esc(syncTxt())+'</p><div class="row"><button class="ghost" data-a="export">Copiar copia de seguridad</button><button class="ghost" data-a="import">Importar</button></div></div>'
-  +'<h2>Ponla en tu iPhone</h2><div class="card"><p style="margin:0">Abre este enlace en Safari, toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>. Tendrás un icono como una app más. Si el móvil está en silencio, el aviso del descanso no suena.</p></div></div>';
+  +'</div>';
 }
 const PC={25:['#d7262e',100],20:['#1f5fbf',100],15:['#f2c014',88],10:['#1f9d55',76],5:['#f4f4f4',58],2.5:['#222',46],1.25:['#a7acb3',38]};
 function calcPlates(){
@@ -1103,7 +1103,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
   /* actualización automática: al abrir la app o volver a ella, si hay versión nueva se recarga sola
      (si hay un entreno en marcha o una ventana abierta, espera a que termine) */
-  const APPV='6';
+  const APPV='7';
   const busy=()=>{const a=localStorage.getItem('gym.a');return (a&&a!=='null')||document.querySelector('.layer')};
   let checking=false;
   const chk=async()=>{
