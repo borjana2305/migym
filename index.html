@@ -543,11 +543,9 @@ async function connect(){
 /* ---------- nombre y bienvenida ---------- */
 let welcomed=false;
 const MOT=['Hoy es un gran día para ser más fuerte que ayer.','La disciplina gana al talento cuando el talento no entrena.','Cada serie cuenta. Ve a por ella.','No pares cuando estés cansado: para cuando hayas terminado.','Tu único rival es quien eras ayer.','Cada entreno te acerca a ser Leyenda.','El esfuerzo de hoy es la fuerza de mañana.','Pequeños avances, grandes resultados.','Los Titanes no nacen: se entrenan.','La constancia es el secreto que nadie quiere oír.','Hoy no se negocia: hoy se entrena.','Tu cuerpo puede. Convence a tu cabeza.','Nadie se arrepiente de un entreno hecho.','Más fuerte, más rápido, más tú.'];
-/* novedades: cambia NEWS.v y la lista cada vez que se actualice la app */
+/* novedades: en cada actualización cambia NEWS.v y pon SOLO lo nuevo de esa actualización (nunca lo de antes) */
 const NEWS={v:'2026-12-22b',items:[
-  ['🖤','Bienvenida nueva','La pantalla de saludo ahora es negra, con el logo de fondo y tu nombre brillando en verde.'],
-  ['📅','Meses en Constancia','Ahora ves Oct, Nov, Dic… encima de la cuadrícula, y cada mes tiene su tono.'],
-  ['💪','Cuerpo nuevo y musculoso','La figura de la pestaña Cuerpo ahora tiene músculos con forma y volumen: hombros redondos, bíceps con pico, abdominales, cuádriceps y gemelos marcados.']]};
+  ['🖤','Bienvenida nueva','La pantalla de saludo ahora es negra, con el logo de fondo y tu nombre brillando en verde.']]};
 function welcome(){
   if(welcomed)return;welcomed=true;
   if(!cfg.name){LS.set('gym.news',NEWS.v);return askName()}   /* quien empieza de cero no necesita novedades */
@@ -1227,7 +1225,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
   /* actualización automática: al abrir la app o volver a ella, si hay versión nueva se recarga sola
      (si hay un entreno en marcha o una ventana abierta, espera a que termine) */
-  const APPV='10';
+  const APPV='11';
   const busy=()=>{const a=localStorage.getItem('gym.a');return (a&&a!=='null')||document.querySelector('.layer')};
   let checking=false;
   const chk=async()=>{
