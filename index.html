@@ -1081,7 +1081,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 <div id="inst" hidden style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:90;background:#111214;color:#f2f2ef;border-radius:20px;padding:14px 16px 16px;box-shadow:0 10px 34px rgba(0,0,0,.45);font:500 15px/1.4 Barlow,system-ui,sans-serif;max-width:520px;margin:0 auto">
   <button id="inst-x" aria-label="Cerrar" style="position:absolute;top:6px;right:8px;background:none;border:0;color:#9ba0a8;font-size:24px;line-height:1;padding:6px;cursor:pointer">×</button>
   <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><img src="apple-touch-icon.png" alt="" width="44" height="44" style="border-radius:11px"><b style="font:800 20px/1.1 'Barlow Condensed',sans-serif">Instala Mi gym en tu móvil</b></div>
-  <div id="inst-ios">1. Toca <b>Compartir</b> <span style="display:inline-block;border:1.5px solid #f2f2ef;border-radius:4px;padding:0 5px;font-size:13px">⬆︎</span> abajo en Safari.<br>2. Elige <b>Añadir a pantalla de inicio</b>.<br>3. Toca <b>Añadir</b>. ¡Listo!</div>
+  <div id="inst-ios"><div id="inst-new">1. Toca el botón <span style="display:inline-block;border:1.5px solid #f2f2ef;border-radius:7px;padding:0 6px;font-weight:800">≡</span> o <span style="display:inline-block;border:1.5px solid #f2f2ef;border-radius:7px;padding:0 6px;font-weight:800">···</span> junto a la dirección, abajo.<br>2. Toca <b>Compartir</b>.<br>3. Elige <b>Añadir a pantalla de inicio</b> (si no lo ves, toca <b>Ver más</b>).<br>4. Toca <b>Añadir</b>. ¡Listo!</div><div id="inst-old" hidden>1. Toca <b>Compartir</b> <span style="display:inline-block;border:1.5px solid #f2f2ef;border-radius:4px;padding:0 5px;font-size:13px">⬆︎</span> abajo en Safari.<br>2. Elige <b>Añadir a pantalla de inicio</b>.<br>3. Toca <b>Añadir</b>. ¡Listo!</div></div>
   <div id="inst-and" hidden><button id="inst-go" style="width:100%;margin-top:4px;background:#ff4f1f;color:#140b06;border:0;border-radius:14px;padding:13px;font:800 17px/1 Barlow,sans-serif;cursor:pointer">Instalar app</button></div>
   <div id="inst-safari" hidden>Ábrelo en <b>Safari</b> para poder instalarla.</div>
 </div>
@@ -1095,7 +1095,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
   const box=document.getElementById('inst'),q=id=>document.getElementById(id);
   const show=d=>setTimeout(function w(){document.querySelector('.layer')?setTimeout(w,1000):box.hidden=false},d);
   q('inst-x').onclick=()=>{box.hidden=true;localStorage.setItem('gym.inst.no','1')};
-  if(ios){if(!safari){q('inst-ios').hidden=true;q('inst-safari').hidden=false}show(2500);return}
+  if(ios){const sv=+((ua.match(/Version\/(\d+)/)||[])[1]||0);if(sv&&sv<26){q('inst-new').hidden=true;q('inst-old').hidden=false}if(!safari){q('inst-ios').hidden=true;q('inst-safari').hidden=false}show(2500);return}
   let ev;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;q('inst-ios').hidden=true;q('inst-and').hidden=false;show(1500)});
   q('inst-go').onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;box.hidden=true};
   addEventListener('appinstalled',()=>box.hidden=true);
