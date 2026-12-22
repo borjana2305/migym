@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="App personal de gimnasio para el móvil: registra entrenos serie a serie con peso y repeticiones, ve lo que hiciste la última vez y un objetivo de progresión. Incluye temporizador de descanso, récords personales, gráficas de progreso, historial con calendario, rutinas editables, peso corporal y calculadora de discos. Una figura del cuerpo, de hombre o mujer, colorea cada músculo por niveles de fuerza como en un juego (de verde a dorado), ajustados a sexo, altura, peso y edad, y felicita al subir de nivel. Diseño oscuro con naranja intenso, parecido a apps tipo Strong o Hevy.">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#ff4f1f">
+<meta name="theme-color" content="#39ff14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
@@ -309,6 +309,72 @@ body{padding-top:env(safe-area-inset-top)}
 .hero{margin-top:calc(-1 * env(safe-area-inset-top));padding-top:calc(28px + env(safe-area-inset-top))}
 #sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:25;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ===== Tema "Neón" · verde eléctrico sobre negro ===== */
+:root,:root[data-theme],:root[data-theme=light],:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#060807;--card:#0d1210;--card2:#152019;--ink:#eafff0;--mute:#86a093;--line:#1c2a22;
+  --acc:#39ff14;--acc-ink:#021404;--tint:#0c2b12;--bad:#ff5470;
+  --glow:0 0 0 1px rgba(57,255,20,.35),0 0 18px rgba(57,255,20,.35);
+  --sh:0 10px 30px rgba(0,0,0,.55)
+}
+
+/* fondo: rejilla fina tipo circuito + brillo verde arriba */
+html{background:var(--bg)}
+body{
+  background:
+    radial-gradient(120% 60% at 50% -10%,rgba(57,255,20,.14),transparent 60%),
+    linear-gradient(rgba(57,255,20,.045) 1px,transparent 1px) 0 0/26px 26px,
+    linear-gradient(90deg,rgba(57,255,20,.045) 1px,transparent 1px) 0 0/26px 26px,
+    var(--bg);
+  background-attachment:fixed
+}
+
+/* bloque de inicio: degradado liso de verde claro a verde intenso */
+.hero{
+  background:linear-gradient(150deg,#b6ff9a 0%,#39ff14 40%,#0bbf4a 100%)!important;
+  box-shadow:0 12px 40px rgba(57,255,20,.25)
+}
+#sbar[style*="--acc"]{background:linear-gradient(90deg,#b6ff9a,#62ff3f)!important}
+.hero .sec{background:#050806!important;color:var(--acc)!important;box-shadow:0 0 0 1px rgba(57,255,20,.4),0 10px 24px rgba(0,0,0,.4)!important}
+.gring .g0{stroke:rgba(2,20,4,.22)}
+
+/* tarjetas: borde neón suave y esquina iluminada */
+.card{
+  background:linear-gradient(160deg,rgba(57,255,20,.07),transparent 38%),var(--card);
+  border:1px solid rgba(57,255,20,.14);
+  box-shadow:var(--sh)
+}
+h2{position:relative;padding-left:14px}
+h2::before{content:"";position:absolute;left:0;top:.18em;bottom:.18em;width:4px;border-radius:4px;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+
+/* botones principales con brillo */
+.pri{box-shadow:0 0 0 1px rgba(57,255,20,.5),0 6px 22px rgba(57,255,20,.35)!important}
+.chips button.on,.seg button.on{background:var(--acc)!important;color:var(--acc-ink)!important;box-shadow:0 0 14px rgba(57,255,20,.4)}
+
+/* barra de pestañas: cristal oscuro con línea neón */
+nav#tabs{
+  background:rgba(8,12,10,.86)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid rgba(57,255,20,.22)!important;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 22px rgba(57,255,20,.12)!important
+}
+nav#tabs button.on{color:var(--acc);text-shadow:0 0 10px rgba(57,255,20,.6)}
+nav#tabs button.on::before{background:rgba(57,255,20,.12);box-shadow:inset 0 0 0 1px rgba(57,255,20,.35)}
+nav#tabs button.on svg{filter:drop-shadow(0 0 6px rgba(57,255,20,.8))}
+
+/* entreno: cabecera flotante e isla del descanso */
+.wo-h{background:rgba(13,18,16,.92)!important;border-color:rgba(57,255,20,.2)!important}
+#rest{background:#050806!important;color:var(--ink)!important;box-shadow:0 0 0 1px rgba(57,255,20,.45),0 0 26px rgba(57,255,20,.3),0 10px 28px rgba(0,0,0,.6)!important}
+
+#toast{background:#0b100d;color:var(--acc);border:1px solid rgba(57,255,20,.45);box-shadow:0 0 22px rgba(57,255,20,.25)}
+#toast.pr{background:var(--acc);color:var(--acc-ink)}
+
+/* mapa de constancia: casillas encendidas brillan */
+.heat i.b{box-shadow:0 0 8px rgba(57,255,20,.7)}
+.heat i.t{outline-color:var(--acc)}
+
+/* ventanas que suben desde abajo */
+.layer .sh{border-top:1px solid rgba(57,255,20,.3);box-shadow:0 -10px 40px rgba(57,255,20,.12)}
+input,textarea,select{caret-color:var(--acc)}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
 </style>
 </head>
 <body>
@@ -544,7 +610,7 @@ function confetti(gold){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const c=document.createElement('canvas');c.className='confetti';document.body.append(c);
   const dp=devicePixelRatio||1,W=c.width=innerWidth*dp,H=c.height=innerHeight*dp,x=c.getContext('2d');
-  const cols=gold?['#fff3b0','#f0b90b','#b8860b','#ffd75e','#ffffff']:['#ff4f1f','#2fbf5b','#2f7fe0','#8b4fd8','#f0b90b','#ffffff'];
+  const cols=gold?['#fff3b0','#f0b90b','#b8860b','#ffd75e','#ffffff']:['#39ff14','#2fbf5b','#2f7fe0','#8b4fd8','#f0b90b','#ffffff'];
   const P=Array.from({length:150},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.38,vx:(Math.random()-.5)*W*.032,vy:-(Math.random()*H*.024+H*.008),s:(5+Math.random()*6)*dp,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.floor(Math.random()*cols.length)]}));
   const t0=performance.now();
   const step=t=>{const k=(t-t0)/1000;x.clearRect(0,0,W,H);x.globalAlpha=Math.max(0,1-k/2.4);
@@ -1090,12 +1156,12 @@ window.claude?.hot?.snapshot?.(()=>({tab}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="inst" hidden style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:90;background:#111214;color:#f2f2ef;border-radius:20px;padding:14px 16px 16px;box-shadow:0 10px 34px rgba(0,0,0,.45);font:500 15px/1.4 Barlow,system-ui,sans-serif;max-width:520px;margin:0 auto">
+<div id="inst" hidden style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:90;background:#0b100d;color:#eafff0;border:1px solid rgba(57,255,20,.4);border-radius:20px;padding:14px 16px 16px;box-shadow:0 10px 34px rgba(0,0,0,.45);font:500 15px/1.4 Barlow,system-ui,sans-serif;max-width:520px;margin:0 auto">
   <button id="inst-x" aria-label="Cerrar" style="position:absolute;top:6px;right:8px;background:none;border:0;color:#9ba0a8;font-size:24px;line-height:1;padding:6px;cursor:pointer">×</button>
   <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><img src="apple-touch-icon.png" alt="" width="44" height="44" style="border-radius:11px"><b style="font:800 20px/1.1 'Barlow Condensed',sans-serif">Instala Mi gym en tu móvil</b></div>
   <div id="inst-ios"><div id="inst-new">1. Toca el botón <span style="display:inline-block;border:1.5px solid #f2f2ef;border-radius:7px;padding:0 6px;font-weight:800">≡</span> o <span style="display:inline-block;border:1.5px solid #f2f2ef;border-radius:7px;padding:0 6px;font-weight:800">···</span> junto a la dirección, abajo.<br>2. Toca <b>Compartir</b>.<br>3. Abajo, toca <b>Ver más</b> <span style="display:inline-block;border:1.5px solid #f2f2ef;border-radius:999px;padding:0 6px;font-weight:800">⌄</span>.<br>4. Elige <b>Añadir a pantalla de inicio</b>.<br>5. Toca <b>Añadir</b>. ¡Listo!</div><div id="inst-old" hidden>1. Toca <b>Compartir</b> <span style="display:inline-block;border:1.5px solid #f2f2ef;border-radius:4px;padding:0 5px;font-size:13px">⬆︎</span> abajo en Safari.<br>2. Elige <b>Añadir a pantalla de inicio</b>.<br>3. Toca <b>Añadir</b>. ¡Listo!</div></div>
   <div id="inst-man" hidden>1. Toca los <b>tres puntos</b> <span style="display:inline-block;border:1.5px solid #f2f2ef;border-radius:7px;padding:0 6px;font-weight:800">⋮</span> arriba a la derecha en Chrome.<br>2. Toca <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.<br>3. Toca <b>Instalar</b>. ¡Listo!</div>
-  <div id="inst-and" hidden><button id="inst-go" style="width:100%;margin-top:4px;background:#ff4f1f;color:#140b06;border:0;border-radius:14px;padding:13px;font:800 17px/1 Barlow,sans-serif;cursor:pointer">Instalar app</button></div>
+  <div id="inst-and" hidden><button id="inst-go" style="width:100%;margin-top:4px;background:#39ff14;color:#021404;border:0;border-radius:14px;padding:13px;font:800 17px/1 Barlow,sans-serif;cursor:pointer">Instalar app</button></div>
   <div id="inst-safari" hidden>Ábrelo en <b>Safari</b> para poder instalarla.</div>
 </div>
 <script>
@@ -1103,7 +1169,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
   /* actualización automática: al abrir la app o volver a ella, si hay versión nueva se recarga sola
      (si hay un entreno en marcha o una ventana abierta, espera a que termine) */
-  const APPV='7';
+  const APPV='8';
   const busy=()=>{const a=localStorage.getItem('gym.a');return (a&&a!=='null')||document.querySelector('.layer')};
   let checking=false;
   const chk=async()=>{
