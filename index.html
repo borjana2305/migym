@@ -186,6 +186,7 @@ body.wo-on #rest{bottom:calc(14px + env(safe-area-inset-bottom))}
 .fig{width:100%;max-height:62vh;display:block}
 .fig .mus{cursor:pointer;stroke:var(--card);stroke-width:1.6;transition:fill .6s}
 .fig .mus:hover{filter:brightness(1.12)}
+.fig .shd{pointer-events:none}
 .badge{display:inline-block;width:16px;height:16px;border-radius:50%;flex:none}
 .badge.big{width:44px;height:44px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;font-weight:600;margin:6px 0}
@@ -287,6 +288,17 @@ body.rest-on .wo-b{padding-top:64px}
 .heat i.b{background:var(--acc)}
 .heat i.f{opacity:.3}
 .heat i.t{outline:2px solid var(--ink);outline-offset:-2px}
+.heat-m{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:0 0 6px;font:700 12px/1 "Barlow Condensed",sans-serif;color:var(--mute);text-transform:capitalize;letter-spacing:.3px}
+.heat-m span{white-space:nowrap;overflow:visible}
+.heat-m span.on{color:var(--acc)}
+.news{text-align:center}
+.news-ic{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:var(--acc);box-shadow:0 0 24px color-mix(in srgb,var(--acc) 60%,transparent)}
+.news h2{margin:2px 0 8px}
+.news h2::before{display:none!important}
+.news-it{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
+.news-it>span{font-size:22px;line-height:1}
+.news-it p{margin:3px 0 0}
+.heat i.o:not(.a):not(.b){background:color-mix(in srgb,var(--card2) 89%,var(--ink))}
 
 /* 8 · gráficas */
 .chart{touch-action:pan-y}
@@ -521,11 +533,22 @@ async function connect(){
 /* ---------- nombre y bienvenida ---------- */
 let welcomed=false;
 const MOT=['Hoy es un gran día para ser más fuerte que ayer.','La disciplina gana al talento cuando el talento no entrena.','Cada serie cuenta. Ve a por ella.','No pares cuando estés cansado: para cuando hayas terminado.','Tu único rival es quien eras ayer.','Cada entreno te acerca a ser Leyenda.','El esfuerzo de hoy es la fuerza de mañana.','Pequeños avances, grandes resultados.','Los Titanes no nacen: se entrenan.','La constancia es el secreto que nadie quiere oír.','Hoy no se negocia: hoy se entrena.','Tu cuerpo puede. Convence a tu cabeza.','Nadie se arrepiente de un entreno hecho.','Más fuerte, más rápido, más tú.'];
+/* novedades: cambia NEWS.v y la lista cada vez que se actualice la app */
+const NEWS={v:'2026-12-22',items:[
+  ['📅','Meses en Constancia','Ahora ves Oct, Nov, Dic… encima de la cuadrícula, y cada mes tiene su tono.'],
+  ['💪','Cuerpo nuevo y musculoso','La figura de la pestaña Cuerpo ahora tiene músculos con forma y volumen: hombros redondos, bíceps con pico, abdominales, cuádriceps y gemelos marcados.']]};
 function welcome(){
   if(welcomed)return;welcomed=true;
-  if(!cfg.name)return askName();
+  if(!cfg.name){LS.set('gym.news',NEWS.v);return askName()}   /* quien empieza de cero no necesita novedades */
   let seen=false;try{seen=sessionStorage.getItem('gym.hi')==='1';sessionStorage.setItem('gym.hi','1')}catch{}
+  if(LS.get('gym.news',null)!==NEWS.v)return showNews();
   if(!seen)splash(pickMsg());
+}
+function showNews(){
+  LS.set('gym.news',NEWS.v);
+  sheet('<div class="news"><div class="news-ic">✨</div><p class="mute" style="margin:0">¡Hola, '+esc(cfg.name)+'!</p><h2>La app se ha actualizado</h2><p class="mute small" style="margin-top:-4px">Esto es lo nuevo:</p>'
+    +NEWS.items.map(([i,t,d])=>'<div class="news-it"><span>'+i+'</span><div><b>'+esc(t)+'</b><p class="mute small">'+esc(d)+'</p></div></div>').join('')
+    +'<button class="pri" style="width:100%;margin-top:6px" data-a="close">¡Genial!</button></div>');
 }
 function pickMsg(){
   const done=doneW(),ctx=[];
@@ -631,26 +654,41 @@ function celebrate(ups){
 }
 
 /* ---------- figura del cuerpo ---------- */
-const TORSO=['M',-26,64,'L',26,64,'Q',42,68,42,90,'L',36,170,'Q',33,186,34,196,'L',-34,196,'Q',-33,186,-36,170,'L',-42,90,'Q',-42,68,-26,64,'Z'];
-const BASE=[['_','e',[0,32,17,21],1],['_','p',['M',-8,48,'L',8,48,'L',10,66,'L',-10,66,'Z'],1],['_','p',TORSO,1],['_','p',['M',-35,180,'L',35,180,'L',30,206,'Q',0,216,-30,206,'Z'],1],
-  ['_','e',[-60,197,7,10]],['_','e',[-21,298,10,9]],['_','e',[-22,386,11,6]]];
-const ARMS=m=>[['hombro','e',[-45,84,11,15,-15]],[m,'e',[-50,118,9,19,8]],['antebrazo','e',[-55,162,8,23,8]]];
+/* silueta atlética con músculos con forma (bultos y estrechamientos); mitad izquierda (dx<0) reflejada; viewBox 200x400 */
+const BODY=['M',0,46,'L',-8,47,'Q',-8,57,-12,63,'C',-22,65,-30,67,-36,70,'C',-45,74,-48,82,-47,90,'Q',-44,97,-41,103,
+  'C',-40,120,-36,140,-31,152,'Q',-33,172,-38,192,'C',-44,222,-42,262,-32,288,'Q',-29,298,-30,310,'C',-37,328,-35,352,-26,370,
+  'L',-21,380,'Q',-27,386,-26,393,'L',-7,394,'Q',-9,386,-11,378,'C',-14,360,-14,340,-12,328,'Q',-10,304,-12,290,'C',-7,262,-5,236,-3,210,'L',0,206,'Z'];
+const ARM=['M',-36,69,'C',-48,66,-58,76,-58,92,'C',-60,110,-60,130,-55,146,'L',-55,151,'C',-62,160,-61,178,-57,200,
+  'L',-50,201,'C',-47,186,-46,168,-46,154,'L',-45,150,'C',-40,140,-39,122,-42,108,'Z'];
+const BASE=[['_','e',[0,31,15,20],1],['_','p',BODY],['_','p',ARM],['_','p',['M',-57,198,'C',-62,206,-62,220,-58,228,'C',-54,232,-50,228,-50,222,'C',-49,212,-49,206,-50,199,'Z']]];
+const DELT=['hombro','p',['M',-33,70,'C',-47,65,-58,75,-58,92,'C',-58,103,-55,111,-51,115,'C',-50,103,-46,93,-41,87,'C',-40,79,-37,73,-33,70,'Z']];
+const FORE=['antebrazo','p',['M',-55,152,'C',-62,160,-61,178,-57,198,'L',-51,199,'C',-48,184,-46,168,-46,156,'C',-49,150,-52,150,-55,152,'Z']];
 const FIG={
-  f:[['hair','p',['M',-20,30,'Q',-23,5,0,9,'Q',23,5,20,30,'L',23,72,'L',14,72,'L',12,42,'L',-12,42,'L',-14,72,'L',-23,72,'Z'],1,'f'],...BASE,
-    ['hair','p',['M',-17,26,'Q',-14,8,0,10,'Q',14,8,17,26,'Q',4,14,-17,26,'Z'],1,'f'],['hair','p',['M',-17,25,'Q',-16,7,0,10,'Q',16,7,17,25,'Q',0,15,-17,25,'Z'],1,'m'],
-    ['trapecio','p',['M',-9,56,'Q',-20,64,-32,68,'L',-12,70,'Z']],...ARMS('biceps'),
-    ['pecho','p',['M',-2,72,'L',-30,72,'Q',-40,80,-36,98,'Q',-22,110,-2,104,'Z']],
-    ['abdomen','p',['M',-2,110,'L',-15,110,'Q',-19,140,-15,170,'L',-2,172,'Z']],
-    ['abdomen','p',['M',-18,110,'Q',-30,108,-34,120,'L',-32,160,'Q',-24,170,-18,170,'Q',-22,140,-18,110,'Z']],
-    ['cuadriceps','p',['M',-34,194,'Q',-42,240,-32,286,'L',-10,288,'Q',-4,240,-4,206,'Q',-18,206,-34,194,'Z']],
-    ['gemelo','p',['M',-30,308,'Q',-36,338,-28,376,'L',-16,376,'Q',-12,338,-12,308,'Z']]],
+  f:[['hair','p',['M',-19,30,'Q',-22,5,0,9,'Q',22,5,19,30,'L',22,70,'L',14,70,'L',12,42,'L',-12,42,'L',-14,70,'L',-22,70,'Z'],1,'f'],...BASE,
+    ['hair','p',['M',-16,26,'Q',-13,8,0,10,'Q',13,8,16,26,'Q',4,14,-16,26,'Z'],1,'f'],['hair','p',['M',-16,25,'Q',-15,7,0,10,'Q',15,7,16,25,'Q',0,15,-16,25,'Z'],1,'m'],
+    ['trapecio','p',['M',-9,57,'C',-16,62,-26,66,-34,69,'C',-26,72,-18,72,-13,71,'Z']],DELT,
+    ['pecho','p',['M',-2,74,'L',-28,72,'C',-38,72,-42,80,-42,90,'C',-41,102,-34,108,-22,109,'C',-12,110,-4,107,-2,104,'Z']],
+    ['biceps','p',['M',-49,112,'C',-55,118,-57,132,-54,144,'C',-52,150,-47,151,-45,147,'C',-40,138,-40,122,-44,113,'C',-46,109,-48,110,-49,112,'Z']],FORE,
+    ['abdomen','p',['M',-2,112,'L',-11,112,'C',-14,112,-15,114,-15,117,'L',-15,125,'C',-15,128,-14,129,-11,129,'L',-2,129,'Z']],
+    ['abdomen','p',['M',-2,132,'L',-11,132,'C',-14,132,-15,134,-15,137,'L',-15,145,'C',-15,148,-14,149,-11,149,'L',-2,149,'Z']],
+    ['abdomen','p',['M',-2,152,'L',-11,152,'C',-14,152,-15,155,-15,158,'C',-14,172,-10,184,-2,192,'Z']],
+    ['abdomen','p',['M',-18,112,'C',-26,110,-33,114,-35,122,'C',-34,140,-32,156,-30,166,'C',-27,175,-22,181,-18,184,'C',-20,160,-20,136,-18,112,'Z']],
+    ['cuadriceps','p',['M',-33,198,'C',-42,220,-42,260,-34,284,'C',-30,290,-24,290,-20,286,'C',-22,260,-22,232,-18,210,'C',-24,206,-29,202,-33,198,'Z']],
+    ['cuadriceps','p',['M',-18,210,'C',-22,232,-22,262,-19,281,'C',-15,268,-11,240,-6,212,'C',-10,210,-14,209,-18,210,'Z']],
+    ['cuadriceps','p',['M',-8,254,'C',-14,261,-17,276,-15,288,'C',-11,290,-8,286,-7,278,'C',-6,270,-6,262,-8,254,'Z']],
+    ['_','e',[-20,299,8,7]],
+    ['gemelo','p',['M',-29,312,'C',-36,324,-36,346,-28,366,'L',-23,366,'C',-25,346,-25,326,-22,314,'Z']],
+    ['gemelo','p',['M',-13,314,'C',-10,328,-11,346,-15,358,'C',-18,344,-18,326,-17,318,'Z']]],
   b:[...BASE,
-    ['dorsal','p',['M',-14,82,'L',-37,76,'Q',-43,98,-34,130,'Q',-22,148,-4,152,'L',-4,126,'Z']],
-    ['trapecio','p',['M',0,54,'L',-9,56,'Q',-22,64,-34,70,'L',-14,82,'L',0,124,'Z']],...ARMS('triceps'),
-    ['lumbar','p',['M',-2,134,'L',-16,146,'L',-20,176,'L',-2,178,'Z']],
-    ['gluteo','e',[-17,196,17,17]],
-    ['femoral','p',['M',-34,214,'Q',-40,250,-31,288,'L',-10,288,'Q',-4,250,-4,216,'Z']],
-    ['gemelo','e',[-22,334,11,28]],
+    ['trapecio','p',['M',0,52,'L',-9,56,'C',-18,62,-28,66,-36,70,'C',-28,78,-20,84,-14,90,'C',-10,104,-5,116,0,128,'Z']],DELT,
+    ['dorsal','p',['M',-14,94,'L',-38,86,'C',-44,100,-42,120,-36,132,'C',-28,146,-16,153,-4,156,'L',-4,132,'Z']],
+    ['triceps','p',['M',-50,110,'C',-58,118,-59,134,-55,147,'C',-51,151,-47,149,-46,145,'C',-44,132,-42,120,-44,111,'C',-46,107,-48,108,-50,110,'Z']],FORE,
+    ['lumbar','p',['M',-2,140,'L',-14,152,'C',-18,160,-21,170,-23,182,'L',-2,184,'Z']],
+    ['gluteo','p',['M',-2,186,'C',-12,181,-26,181,-35,188,'C',-41,198,-40,210,-35,216,'C',-24,223,-12,223,-2,218,'Z']],
+    ['femoral','p',['M',-35,222,'C',-41,240,-39,268,-32,288,'L',-22,290,'C',-19,268,-18,246,-20,224,'Z']],
+    ['femoral','p',['M',-18,224,'C',-16,246,-17,268,-20,290,'L',-12,290,'C',-7,268,-5,246,-4,222,'Z']],
+    ['gemelo','p',['M',-30,306,'C',-38,316,-38,340,-28,354,'C',-23,352,-21,344,-21,332,'C',-21,320,-24,310,-30,306,'Z']],
+    ['gemelo','p',['M',-19,308,'C',-12,316,-11,334,-13,346,'C',-14,352,-18,354,-19,346,'C',-21,334,-21,320,-19,308,'Z']],
     ['hair','p',['M',-17,30,'Q',-18,8,0,10,'Q',18,8,17,30,'Q',0,40,-17,30,'Z'],1,'m'],
     ['hair','p',['M',-19,28,'Q',-22,6,0,9,'Q',22,6,19,28,'L',23,74,'Q',0,80,-23,74,'Z'],1,'f']]
 };
@@ -667,10 +705,11 @@ function fig(view,sex,lv){
       const at=MUS[m]?' class="mus'+(fr?' pulse':'')+'" data-a="mus" data-m="'+m+'"'+(fr?' data-to="'+F(n)+'"':''):'';
       if(t==='e'){const [dx,cy,rx,ry,rot=0]=d,cx=X(dx,cy,s);h+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(rx*K(cy)).toFixed(1)+'" ry="'+ry+'" transform="rotate('+(-s*rot)+' '+cx+' '+cy+')" fill="'+fill+'"'+at+'><title>'+(MUS[m]?MUS[m]+': '+LVN[n]:'')+'</title></ellipse>'}
       else{let o='';for(let i=0;i<d.length;)if(typeof d[i]==='string')o+=d[i++];else{o+=X(d[i],d[i+1],s)+' '+d[i+1]+' ';i+=2}
-        h+='<path d="'+o+'" fill="'+fill+'"'+at+'>'+(MUS[m]?'<title>'+MUS[m]+': '+LVN[n]+'</title>':'')+'</path>'}
+        h+='<path d="'+o+'" fill="'+fill+'"'+at+'>'+(MUS[m]?'<title>'+MUS[m]+': '+LVN[n]+'</title>':'')+'</path>'
+        if(MUS[m])h+='<path class="shd" d="'+o+'" fill="url(#shd'+view+')"/>'}   /* brillo encima: da volumen al músculo */
     }
   }
-  return '<svg viewBox="0 0 200 400" class="fig" role="img" aria-label="Cuerpo visto de '+(view==='f'?'frente':'espaldas')+'"><defs><linearGradient id="gold'+view+'" x1="0" y1="0" x2="1" y2="1" spreadMethod="reflect"><stop offset="0" stop-color="#b8860b"/><stop offset=".42" stop-color="#f0b90b"/><stop offset=".5" stop-color="#fff6c2"/><stop offset=".58" stop-color="#f0b90b"/><stop offset="1" stop-color="#b8860b"/><animateTransform attributeName="gradientTransform" type="translate" values="-1 -1;1 1" dur="3.5s" repeatCount="indefinite"/></linearGradient></defs>'+h+'</svg>';
+  return '<svg viewBox="0 0 200 400" class="fig" role="img" aria-label="Cuerpo visto de '+(view==='f'?'frente':'espaldas')+'"><defs><radialGradient id="shd'+view+'" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient><linearGradient id="gold'+view+'" x1="0" y1="0" x2="1" y2="1" spreadMethod="reflect"><stop offset="0" stop-color="#b8860b"/><stop offset=".42" stop-color="#f0b90b"/><stop offset=".5" stop-color="#fff6c2"/><stop offset=".58" stop-color="#f0b90b"/><stop offset="1" stop-color="#b8860b"/><animateTransform attributeName="gradientTransform" type="translate" values="-1 -1;1 1" dur="3.5s" repeatCount="indefinite"/></linearGradient></defs>'+h+'</svg>';
 }
 
 /* ---------- UI base ---------- */
@@ -713,7 +752,15 @@ function vHome(){
   const thisW=done.filter(w=>w.start>=w0).length,goal=cfg.goal||3,gOff=(175.9*(1-Math.min(1,thisW/goal))).toFixed(1);
   const cnt={};done.forEach(w=>{const k=dk(w.start);cnt[k]=(cnt[k]||0)+1});
   let heat='',hd=0;const hs=new Date(w0);hs.setDate(hs.getDate()-77);
-  for(let i=0;i<84;i++){const t=new Date(hs);t.setDate(t.getDate()+i);const k=dk(t),c=cnt[k]||0;if(c)hd++;heat+='<i class="'+(c>1?'b':c?'a':'')+(t>now?' f':'')+(k===dk(now)?' t':'')+'" title="'+esc(fdate(t))+'"></i>'}
+  for(let i=0;i<84;i++){const t=new Date(hs);t.setDate(t.getDate()+i);const k=dk(t),c=cnt[k]||0;if(c)hd++;heat+='<i class="'+(c>1?'b':c?'a':'')+(t.getMonth()%2?' o':'')+(t>now?' f':'')+(k===dk(now)?' t':'')+'" title="'+esc(fdate(t))+'"></i>'}
+  /* nombres de los meses encima de la semana en la que empieza cada uno */
+  const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];let hm='';
+  /* cada semana "pertenece" al mes de su jueves (donde caen la mayoría de sus días) */
+  let prevM=-1;
+  for(let j=0;j<12;j++){
+    const ju=new Date(hs);ju.setDate(ju.getDate()+j*7+3);const m=ju.getMonth();
+    const txt=m!==prevM?MES[m]:'';prevM=m;
+    hm+='<span'+(txt&&m===now.getMonth()?' class="on"':'')+'>'+txt+'</span>'}
   const tpls=Object.entries(C.tpl).map(([id,t])=>({id,...t})).sort((a,b)=>(b.last||0)-(a.last||0)||a.name.localeCompare(b.name));
   const remote=!A&&Object.entries(C.wk).find(([,w])=>w.status==='active');
   const last=done[0];
@@ -725,7 +772,7 @@ function vHome(){
   +(A?'<button class="sec" data-a="resume">Continuar: '+esc(A.name)+'</button>':'<button class="sec" data-a="free">Empezar entreno libre</button>')
   +'</div></section><div class="wrap">'
   +(remote?'<div class="banner"><span class="grow" style="flex:1">Tienes un entreno sin terminar: <b>'+esc(remote[1].name)+'</b></span><button class="pri" data-a="adopt" data-id="'+esc(remote[0])+'">Continuar</button></div>':'')
-  +'<h2>Constancia</h2><div class="card"><div class="heat" aria-label="Días entrenados en las últimas 12 semanas">'+heat+'</div><p class="small mute" style="margin:10px 0 0">Últimas 12 semanas · <b style="color:var(--ink)">'+hd+' días entrenados</b></p></div>'
+  +'<h2>Constancia</h2><div class="card"><div class="heat-m" aria-hidden="true">'+hm+'</div><div class="heat" aria-label="Días entrenados en las últimas 12 semanas">'+heat+'</div><p class="small mute" style="margin:10px 0 0">Últimas 12 semanas · <b style="color:var(--ink)">'+hd+' días entrenados</b></p></div>'
   +'<h2>Tus rutinas</h2>'
   +(tpls.length?tpls.map(t=>'<div class="card tpl"><div class="grow"><h3>'+esc(t.name)+'</h3><p class="mute small">'+esc((t.items||[]).map(it=>exInfo(it.exId).n).join(' · ')||'Sin ejercicios')+'</p>'+gIcons(t.items)+'</div><button class="pri" data-a="start-tpl" data-id="'+esc(t.id)+'">Empezar</button></div>').join('')
     :'<div class="card mute">Aún no tienes rutinas. Entrena libre y, al terminar, guárdalo como rutina, o créala en la pestaña Rutinas.</div>')
@@ -1169,7 +1216,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
   /* actualización automática: al abrir la app o volver a ella, si hay versión nueva se recarga sola
      (si hay un entreno en marcha o una ventana abierta, espera a que termine) */
-  const APPV='8';
+  const APPV='9';
   const busy=()=>{const a=localStorage.getItem('gym.a');return (a&&a!=='null')||document.querySelector('.layer')};
   let checking=false;
   const chk=async()=>{
