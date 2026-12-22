@@ -208,7 +208,7 @@ body.wo-on #rest{bottom:calc(14px + env(safe-area-inset-bottom))}
 #hi .m{font-size:21px;font-weight:600;max-width:22em;margin:0 auto;line-height:1.35}
 #hi .t{display:block;margin-top:34px;font-size:14px;font-weight:600;opacity:.7}
 @keyframes fin{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
-#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-160%);z-index:60;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;max-width:92vw;transition:transform .25s;text-align:center}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,calc(-100% - 30px - env(safe-area-inset-top)));z-index:60;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;max-width:92vw;transition:transform .25s;text-align:center}
 #toast.on{transform:translate(-50%,0)}
 #toast.pr{background:var(--acc);color:var(--acc-ink)}
 /* La app de Claude en el móvil puede tapar el borde de abajo: la barra flota a una altura ajustable (--lift) */
@@ -304,10 +304,15 @@ body.rest-on .wo-b{padding-top:64px}
 #view.in-l{animation:inL .28s ease-out}
 @keyframes inR{from{opacity:0;transform:translateX(22px)}}
 @keyframes inL{from{opacity:0;transform:translateX(-22px)}}
+/* barra de estado del iPhone (app instalada): franja sólida, sin difuminado */
+body{padding-top:env(safe-area-inset-top)}
+.hero{margin-top:calc(-1 * env(safe-area-inset-top));padding-top:calc(28px + env(safe-area-inset-top))}
+#sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:25;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<div id="sbar"></div>
 <main id="view"><div class="wrap"><p class="empty">Cargando…</p></div></main>
 
 <nav id="tabs" aria-label="Secciones">
@@ -1065,6 +1070,13 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 let lift=LS.get('gym.lift',isIOS&&window.top!==window?72:12);
 const setLift=v=>{lift=Math.max(0,Math.min(200,v));LS.set('gym.lift',lift);document.documentElement.style.setProperty('--lift',lift+'px')};
 setLift(lift);
+
+/* franja de la barra de estado: naranja si el bloque naranja del inicio está detrás, si no, color de fondo */
+const sbar=document.getElementById('sbar');
+const sbarUpd=()=>{const h=document.querySelector('#view .hero');sbar.style.background=h&&h.getBoundingClientRect().bottom>sbar.offsetHeight?'var(--acc)':'var(--bg)'};
+addEventListener('scroll',sbarUpd,{passive:true});
+document.addEventListener('click',()=>setTimeout(sbarUpd,60),true);
+new MutationObserver(sbarUpd).observe(document.getElementById('view'),{childList:true});
 
 /* ---------- arranque ---------- */
 const start=d=>{
