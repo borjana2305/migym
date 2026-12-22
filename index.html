@@ -1103,14 +1103,15 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
   /* actualización automática: al abrir la app o volver a ella, si hay versión nueva se recarga sola
      (si hay un entreno en marcha o una ventana abierta, espera a que termine) */
-  const APPV='5';
+  const APPV='6';
   const busy=()=>{const a=localStorage.getItem('gym.a');return (a&&a!=='null')||document.querySelector('.layer')};
   let checking=false;
   const chk=async()=>{
     if(checking||document.hidden||!navigator.onLine)return;checking=true;
     try{
-      const v=(await (await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();
-      if(v&&v!==APPV&&!busy()&&sessionStorage.getItem('gym.upd')!==v){
+      const res=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});
+      const v=res.ok?(await res.text()).trim():'';
+      if(/^\d+$/.test(v)&&v!==APPV&&!busy()&&sessionStorage.getItem('gym.upd')!==v){
         sessionStorage.setItem('gym.upd',v);
         const reg=await navigator.serviceWorker?.getRegistration();
         if(reg){await reg.update().catch(()=>{});await new Promise(ok=>{const t=setTimeout(ok,2500);navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(t);ok()},{once:true})})}
